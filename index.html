@@ -35,7 +35,7 @@ details.q ol{padding-left:20px;margin:6px 0}table.days{width:100%;table-layout:f
 .item>*{min-width:0}.item{grid-template-columns:28px minmax(0,1fr) auto}@media(max-width:520px){.item{grid-template-columns:26px minmax(0,1fr)}}details.q{overflow-wrap:anywhere}
 </style></head><body>
 <header><h1>Christmas 2026 shopping checklist</h1><div class="bar"><i id="prog"></i></div>
-<div class="meta" id="count"></div>
+<div class="meta" id="count"></div><div class="meta" id="sync">Connecting…</div>
 <div class="filters" id="filters">
 <button data-f="all" class="on">All</button><button data-f="todo">Still to buy</button><button data-f="soon">Needed by 23 Dec</button>
 <button data-f="shop">Marked shop</button><button data-f="online">Marked online</button><button data-f="unassigned">Not assigned</button>
@@ -112,11 +112,42 @@ function render(){
   document.getElementById('prog').style.width=(100*done/n)+'%';
 }
 document.addEventListener('click',e=>{
-  const c=e.target.closest('input[data-i]');if(c){const id=c.dataset.i;st[id]={...(st[id]||{}),c:c.checked};save();render();return;}
-  const w=e.target.closest('[data-w]');if(w){const id=w.dataset.w;const cur=(st[id]||{}).w;const nx=cur==='shop'?'online':cur==='online'?undefined:'shop';st[id]={...(st[id]||{}),w:nx};save();render();return;}
+  const c=e.target.closest('input[data-i]');if(c){const id=c.dataset.i;st[id]={...(st[id]||{}),c:c.checked};dirty[id]=1;saveDirty();save();render();queueSync();return;}
+  const w=e.target.closest('[data-w]');if(w){const id=w.dataset.w;const cur=(st[id]||{}).w;const nx=cur==='shop'?'online':cur==='online'?undefined:'shop';st[id]={...(st[id]||{}),w:nx};dirty[id]=1;saveDirty();save();render();queueSync();return;}
   const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b===f));render();}
 });
 document.getElementById('storef').addEventListener('change',render);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-render();
+
+// ---- shared sync (keyval.org, no login) ----
+const SYNC='https://api.keyval.org',SKEY='xmas95e5c3af-ee9371f145442e2e';
+let dirty=JSON.parse(localStorage.getItem(KEY+'-dirty')||'{}');
+const saveDirty=()=>localStorage.setItem(KEY+'-dirty',JSON.stringify(dirty));
+const B='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const W=[undefined,'shop','online'];
+const valOf=x=>{x=x||{};return (x.c?1:0)+2*Math.max(0,W.indexOf(x.w));};
+function enc(){let bits='';for(const it of DATA.items)bits+=valOf(st[it.id]).toString(2).padStart(3,'0');
+ while(bits.length%6)bits+='0';let s='';for(let i=0;i<bits.length;i+=6)s+=B[parseInt(bits.slice(i,i+6),2)];return s;}
+function dec(s){let bits='';for(const ch of s)bits+=B.indexOf(ch).toString(2).padStart(6,'0');const o={};
+ DATA.items.forEach((it,i)=>{const v=parseInt(bits.slice(i*3,i*3+3)||'0',2);o[it.id]={c:!!(v&1),w:W[v>>1]};});return o;}
+const sEl=()=>document.getElementById('sync');
+function status(t,ok){const e=sEl();if(e){e.textContent=t;e.style.color=ok?'var(--acc)':'var(--warn)';}}
+async function pull(){const r=await fetch(SYNC+'/get/'+SKEY,{cache:'no-store'});const j=await r.json();
+ return j.status==='SUCCESS'&&j.val?dec(j.val):null;}
+let busy=false;
+async function sync(){if(busy)return;busy=true;
+ try{const remote=await pull();let changed=false;
+  if(remote){for(const id in remote){if(dirty[id])continue;const a=valOf(st[id]),b=valOf(remote[id]);if(a!==b){st[id]=remote[id];changed=true;}}}
+  const needPush=!remote||Object.keys(dirty).length>0;
+  if(needPush){const v=enc();const r=await fetch(SYNC+'/set/'+SKEY+'/'+v,{cache:'no-store'});const j=await r.json();
+   if(j.status!=='SUCCESS')throw new Error(j.status);dirty={};saveDirty();}
+  if(changed){save();render();}
+  status('✓ Synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),true);
+ }catch(e){status('Offline: ticks saved on this phone, will sync later',false);}
+ finally{busy=false;}}
+let tmr;function queueSync(){clearTimeout(tmr);tmr=setTimeout(sync,500);}
+setInterval(()=>{if(document.visibilityState==='visible')sync();},8000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});
+window.addEventListener('online',sync);
+render();sync();
 </script></body></html>
