@@ -28,6 +28,11 @@ table.days{border-collapse:collapse;font-size:13px;margin-top:6px}table.days td{
 .st.y{background:#e8f3ec;color:#1f5c3e;border-color:#b9dcc6}.st.n{text-decoration:line-through;opacity:.55}.st.fb{background:#eef0fb;color:#3b5bab;border-color:#c9d1f0}
 .best{font-size:12.5px;margin-top:3px}.sub{font-size:12.5px;margin-top:2px;color:#7a5a00}
 .filters select{border:1px solid var(--line);border-radius:16px;padding:4px 8px;font-size:13px;background:#fff}
+html,body{max-width:100%;overflow-x:hidden}main,header{max-width:100%}
+details.q ol{padding-left:20px;margin:6px 0}table.days{width:100%;table-layout:fixed}table.days td:first-child{width:32%}
+.nm,.uses,.best,.sub,.note,td,li{overflow-wrap:anywhere}
+@media(max-width:520px){main{padding:6px 10px 60px}.item{grid-template-columns:26px 1fr}.right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}}
+.item>*{min-width:0}.item{grid-template-columns:28px minmax(0,1fr) auto}@media(max-width:520px){.item{grid-template-columns:26px minmax(0,1fr)}}details.q{overflow-wrap:anywhere}
 </style></head><body>
 <header><h1>Christmas 2026 shopping checklist</h1><div class="bar"><i id="prog"></i></div>
 <div class="meta" id="count"></div>
@@ -37,7 +42,7 @@ table.days{border-collapse:collapse;font-size:13px;margin-top:6px}table.days td{
 <select id="storef"><option value="">Any store</option><option value="makro">Makro</option><option value="lotus">Lotus's</option><option value="bigc">Big C</option><option value="mrdiy">Mr DIY</option><option value="special">Specialist / online only</option></select>
 </div></header>
 <main>
-<details class="q" open><summary>Notes and what's still missing</summary><ol>
+<details class="q"><summary>Notes and what's still missing</summary><ol>
 <li><b>Store check (21 Dec):</b> each item shows which of Makro, Lotus's, Big C and Mr DIY list it online. Tap a ✓ to open the listing. Struck-through means it was searched and not found. ↗ is a specialist or online fallback. This is the online range, so individual branches may differ.</li>
 <li><b>All recipes are in.</b> Cheesecake added: a 6" Basque cheesecake gives 6–8 slices, so it's at recipe size.</li>
 <li><b>Sizing:</b> every main and side is scaled to 8 portions (4 people, twice). Biscuits, crumble, tiramisu and cinnamon rolls stay at recipe size because they already make 8 or more.</li>
@@ -45,7 +50,7 @@ table.days{border-collapse:collapse;font-size:13px;margin-top:6px}table.days td{
 <li><b>Fridge space, 24th–25th:</b> 2 chickens in a ~10 L brine for 6 h, then on racks uncovered overnight. The carp, tarja and dairy will need room at the same time.</li>
 <li><b>No oven.</b> Everything is cooked on the hob, in the air fryer or on the BBQ. See “How each dish gets cooked” below.</li>
 </ol></details>
-<details class="q" open><summary>How each dish gets cooked (gas hob · small air fryer · 18" kettle)</summary><table class="days">
+<details class="q"><summary>How each dish gets cooked (gas hob · small air fryer · 18" kettle)</summary><table class="days">
 <tr><td><b>Brisket (21st)</b></td><td>Kettle, snake method, ~110–120°C, foil water pan. A 2.5–3 kg piece takes ~8–10 h. Nothing else can go on the BBQ that day</td></tr>
 <tr><td><b>Potato skins (21st)</b></td><td>Microwave the potatoes until tender (~10–15 min for 8), scoop, then crisp the skins in the air fryer in batches (200°C, 7–9 min, then 2 min with cheese)</td></tr>
 <tr><td><b>Pöfeteg, Linzer</b></td><td>Air fryer on liners, ~160°C, about 6–8 biscuits per batch. Check the first batch at 7 min</td></tr>
