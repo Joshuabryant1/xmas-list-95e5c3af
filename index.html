@@ -117,5 +117,6 @@ document.addEventListener('click',e=>{
   const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b===f));render();}
 });
 document.getElementById('storef').addEventListener('change',render);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 render();
 </script></body></html>
